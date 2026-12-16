@@ -1,0 +1,942 @@
+{
+  "start_segment": 17,
+  "finish_segment": 4,
+  "total_segments": 180,
+  "valid_segments": 151,
+  "dead_end_segments": [
+    8,
+    9,
+    19,
+    20,
+    21,
+    24,
+    58,
+    62,
+    63,
+    64,
+    65,
+    67,
+    69,
+    72,
+    74,
+    77,
+    83,
+    106,
+    109
+  ],
+  "unreachable_segments": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    70,
+    71,
+    107,
+    144,
+    147
+  ],
+  "main_route_depth": 134,
+  "progress_values": [
+    {
+      "segment": 0,
+      "progress": 0.0,
+      "valid_route": false
+    },
+    {
+      "segment": 1,
+      "progress": 0.0,
+      "valid_route": false
+    },
+    {
+      "segment": 2,
+      "progress": 0.0,
+      "valid_route": false
+    },
+    {
+      "segment": 3,
+      "progress": 0.0,
+      "valid_route": false
+    },
+    {
+      "segment": 4,
+      "progress": 100.0,
+      "valid_route": true
+    },
+    {
+      "segment": 5,
+      "progress": 0.0,
+      "valid_route": false
+    },
+    {
+      "segment": 6,
+      "progress": 99.253731,
+      "valid_route": true
+    },
+    {
+      "segment": 7,
+      "progress": 98.507463,
+      "valid_route": true
+    },
+    {
+      "segment": 8,
+      "progress": 98.507463,
+      "valid_route": false
+    },
+    {
+      "segment": 9,
+      "progress": 98.507463,
+      "valid_route": false
+    },
+    {
+      "segment": 10,
+      "progress": 97.761194,
+      "valid_route": true
+    },
+    {
+      "segment": 11,
+      "progress": 97.014925,
+      "valid_route": true
+    },
+    {
+      "segment": 12,
+      "progress": 96.268657,
+      "valid_route": true
+    },
+    {
+      "segment": 13,
+      "progress": 96.268657,
+      "valid_route": true
+    },
+    {
+      "segment": 14,
+      "progress": 95.522388,
+      "valid_route": true
+    },
+    {
+      "segment": 15,
+      "progress": 94.776119,
+      "valid_route": true
+    },
+    {
+      "segment": 16,
+      "progress": 0.746269,
+      "valid_route": true
+    },
+    {
+      "segment": 17,
+      "progress": 0.0,
+      "valid_route": true
+    },
+    {
+      "segment": 18,
+      "progress": 94.029851,
+      "valid_route": true
+    },
+    {
+      "segment": 19,
+      "progress": 2.985075,
+      "valid_route": false
+    },
+    {
+      "segment": 20,
+      "progress": 2.985075,
+      "valid_route": false
+    },
+    {
+      "segment": 21,
+      "progress": 2.985075,
+      "valid_route": false
+    },
+    {
+      "segment": 22,
+      "progress": 93.283582,
+      "valid_route": true
+    },
+    {
+      "segment": 23,
+      "progress": 1.492537,
+      "valid_route": true
+    },
+    {
+      "segment": 24,
+      "progress": 2.985075,
+      "valid_route": false
+    },
+    {
+      "segment": 25,
+      "progress": 2.985075,
+      "valid_route": true
+    },
+    {
+      "segment": 26,
+      "progress": 92.537313,
+      "valid_route": true
+    },
+    {
+      "segment": 27,
+      "progress": 2.238806,
+      "valid_route": true
+    },
+    {
+      "segment": 28,
+      "progress": 91.791045,
+      "valid_route": true
+    },
+    {
+      "segment": 29,
+      "progress": 3.731343,
+      "valid_route": true
+    },
+    {
+      "segment": 30,
+      "progress": 91.044776,
+      "valid_route": true
+    },
+    {
+      "segment": 31,
+      "progress": 4.477612,
+      "valid_route": true
+    },
+    {
+      "segment": 32,
+      "progress": 5.223881,
+      "valid_route": true
+    },
+    {
+      "segment": 33,
+      "progress": 5.970149,
+      "valid_route": true
+    },
+    {
+      "segment": 34,
+      "progress": 90.298507,
+      "valid_route": true
+    },
+    {
+      "segment": 35,
+      "progress": 6.716418,
+      "valid_route": true
+    },
+    {
+      "segment": 36,
+      "progress": 89.552239,
+      "valid_route": true
+    },
+    {
+      "segment": 37,
+      "progress": 88.80597,
+      "valid_route": true
+    },
+    {
+      "segment": 38,
+      "progress": 7.462687,
+      "valid_route": true
+    },
+    {
+      "segment": 39,
+      "progress": 88.059701,
+      "valid_route": true
+    },
+    {
+      "segment": 40,
+      "progress": 8.208955,
+      "valid_route": true
+    },
+    {
+      "segment": 41,
+      "progress": 87.313433,
+      "valid_route": true
+    },
+    {
+      "segment": 42,
+      "progress": 8.955224,
+      "valid_route": true
+    },
+    {
+      "segment": 43,
+      "progress": 87.313433,
+      "valid_route": true
+    },
+    {
+      "segment": 44,
+      "progress": 86.567164,
+      "valid_route": true
+    },
+    {
+      "segment": 45,
+      "progress": 9.701493,
+      "valid_route": true
+    },
+    {
+      "segment": 46,
+      "progress": 85.820896,
+      "valid_route": true
+    },
+    {
+      "segment": 47,
+      "progress": 10.447761,
+      "valid_route": true
+    },
+    {
+      "segment": 48,
+      "progress": 85.074627,
+      "valid_route": true
+    },
+    {
+      "segment": 49,
+      "progress": 11.19403,
+      "valid_route": true
+    },
+    {
+      "segment": 50,
+      "progress": 84.328358,
+      "valid_route": true
+    },
+    {
+      "segment": 51,
+      "progress": 11.940299,
+      "valid_route": true
+    },
+    {
+      "segment": 52,
+      "progress": 83.58209,
+      "valid_route": true
+    },
+    {
+      "segment": 53,
+      "progress": 12.686567,
+      "valid_route": true
+    },
+    {
+      "segment": 54,
+      "progress": 13.432836,
+      "valid_route": true
+    },
+    {
+      "segment": 55,
+      "progress": 82.835821,
+      "valid_route": true
+    },
+    {
+      "segment": 56,
+      "progress": 14.179104,
+      "valid_route": true
+    },
+    {
+      "segment": 57,
+      "progress": 82.835821,
+      "valid_route": true
+    },
+    {
+      "segment": 58,
+      "progress": 14.179104,
+      "valid_route": false
+    },
+    {
+      "segment": 59,
+      "progress": 82.089552,
+      "valid_route": true
+    },
+    {
+      "segment": 60,
+      "progress": 14.925373,
+      "valid_route": true
+    },
+    {
+      "segment": 61,
+      "progress": 81.343284,
+      "valid_route": true
+    },
+    {
+      "segment": 62,
+      "progress": 82.089552,
+      "valid_route": false
+    },
+    {
+      "segment": 63,
+      "progress": 82.089552,
+      "valid_route": false
+    },
+    {
+      "segment": 64,
+      "progress": 13.432836,
+      "valid_route": false
+    },
+    {
+      "segment": 65,
+      "progress": 82.089552,
+      "valid_route": false
+    },
+    {
+      "segment": 66,
+      "progress": 15.671642,
+      "valid_route": true
+    },
+    {
+      "segment": 67,
+      "progress": 81.343284,
+      "valid_route": false
+    },
+    {
+      "segment": 68,
+      "progress": 80.597015,
+      "valid_route": true
+    },
+    {
+      "segment": 69,
+      "progress": 81.343284,
+      "valid_route": false
+    },
+    {
+      "segment": 70,
+      "progress": 0.0,
+      "valid_route": false
+    },
+    {
+      "segment": 71,
+      "progress": 0.0,
+      "valid_route": false
+    },
+    {
+      "segment": 72,
+      "progress": 82.089552,
+      "valid_route": false
+    },
+    {
+      "segment": 73,
+      "progress": 16.41791,
+      "valid_route": true
+    },
+    {
+      "segment": 74,
+      "progress": 82.089552,
+      "valid_route": false
+    },
+    {
+      "segment": 75,
+      "progress": 17.164179,
+      "valid_route": true
+    },
+    {
+      "segment": 76,
+      "progress": 17.164179,
+      "valid_route": true
+    },
+    {
+      "segment": 77,
+      "progress": 82.089552,
+      "valid_route": false
+    },
+    {
+      "segment": 78,
+      "progress": 17.910448,
+      "valid_route": true
+    },
+    {
+      "segment": 79,
+      "progress": 79.850746,
+      "valid_route": true
+    },
+    {
+      "segment": 80,
+      "progress": 79.104478,
+      "valid_route": true
+    },
+    {
+      "segment": 81,
+      "progress": 17.910448,
+      "valid_route": true
+    },
+    {
+      "segment": 82,
+      "progress": 78.358209,
+      "valid_route": true
+    },
+    {
+      "segment": 83,
+      "progress": 82.089552,
+      "valid_route": false
+    },
+    {
+      "segment": 84,
+      "progress": 18.656716,
+      "valid_route": true
+    },
+    {
+      "segment": 85,
+      "progress": 18.656716,
+      "valid_route": true
+    },
+    {
+      "segment": 86,
+      "progress": 77.61194,
+      "valid_route": true
+    },
+    {
+      "segment": 87,
+      "progress": 19.402985,
+      "valid_route": true
+    },
+    {
+      "segment": 88,
+      "progress": 76.865672,
+      "valid_route": true
+    },
+    {
+      "segment": 89,
+      "progress": 20.149254,
+      "valid_route": true
+    },
+    {
+      "segment": 90,
+      "progress": 76.119403,
+      "valid_route": true
+    },
+    {
+      "segment": 91,
+      "progress": 20.895522,
+      "valid_route": true
+    },
+    {
+      "segment": 92,
+      "progress": 75.373134,
+      "valid_route": true
+    },
+    {
+      "segment": 93,
+      "progress": 21.641791,
+      "valid_route": true
+    },
+    {
+      "segment": 94,
+      "progress": 75.373134,
+      "valid_route": true
+    },
+    {
+      "segment": 95,
+      "progress": 74.626866,
+      "valid_route": true
+    },
+    {
+      "segment": 96,
+      "progress": 22.38806,
+      "valid_route": true
+    },
+    {
+      "segment": 97,
+      "progress": 73.880597,
+      "valid_route": true
+    },
+    {
+      "segment": 98,
+      "progress": 23.134328,
+      "valid_route": true
+    },
+    {
+      "segment": 99,
+      "progress": 73.134328,
+      "valid_route": true
+    },
+    {
+      "segment": 100,
+      "progress": 23.880597,
+      "valid_route": true
+    },
+    {
+      "segment": 101,
+      "progress": 72.38806,
+      "valid_route": true
+    },
+    {
+      "segment": 102,
+      "progress": 24.626866,
+      "valid_route": true
+    },
+    {
+      "segment": 103,
+      "progress": 71.641791,
+      "valid_route": true
+    },
+    {
+      "segment": 104,
+      "progress": 25.373134,
+      "valid_route": true
+    },
+    {
+      "segment": 105,
+      "progress": 70.895522,
+      "valid_route": true
+    },
+    {
+      "segment": 106,
+      "progress": 72.38806,
+      "valid_route": false
+    },
+    {
+      "segment": 107,
+      "progress": 0.0,
+      "valid_route": false
+    },
+    {
+      "segment": 108,
+      "progress": 70.149254,
+      "valid_route": true
+    },
+    {
+      "segment": 109,
+      "progress": 70.149254,
+      "valid_route": false
+    },
+    {
+      "segment": 110,
+      "progress": 26.119403,
+      "valid_route": true
+    },
+    {
+      "segment": 111,
+      "progress": 69.402985,
+      "valid_route": true
+    },
+    {
+      "segment": 112,
+      "progress": 69.402985,
+      "valid_route": true
+    },
+    {
+      "segment": 113,
+      "progress": 26.865672,
+      "valid_route": true
+    },
+    {
+      "segment": 114,
+      "progress": 68.656716,
+      "valid_route": true
+    },
+    {
+      "segment": 115,
+      "progress": 27.61194,
+      "valid_route": true
+    },
+    {
+      "segment": 116,
+      "progress": 67.910448,
+      "valid_route": true
+    },
+    {
+      "segment": 117,
+      "progress": 28.358209,
+      "valid_route": true
+    },
+    {
+      "segment": 118,
+      "progress": 67.164179,
+      "valid_route": true
+    },
+    {
+      "segment": 119,
+      "progress": 29.104478,
+      "valid_route": true
+    },
+    {
+      "segment": 120,
+      "progress": 68.656716,
+      "valid_route": true
+    },
+    {
+      "segment": 121,
+      "progress": 66.41791,
+      "valid_route": true
+    },
+    {
+      "segment": 122,
+      "progress": 29.850746,
+      "valid_route": true
+    },
+    {
+      "segment": 123,
+      "progress": 65.671642,
+      "valid_route": true
+    },
+    {
+      "segment": 124,
+      "progress": 30.597015,
+      "valid_route": true
+    },
+    {
+      "segment": 125,
+      "progress": 64.925373,
+      "valid_route": true
+    },
+    {
+      "segment": 126,
+      "progress": 31.343284,
+      "valid_route": true
+    },
+    {
+      "segment": 127,
+      "progress": 64.179104,
+      "valid_route": true
+    },
+    {
+      "segment": 128,
+      "progress": 32.089552,
+      "valid_route": true
+    },
+    {
+      "segment": 129,
+      "progress": 63.432836,
+      "valid_route": true
+    },
+    {
+      "segment": 130,
+      "progress": 32.835821,
+      "valid_route": true
+    },
+    {
+      "segment": 131,
+      "progress": 62.686567,
+      "valid_route": true
+    },
+    {
+      "segment": 132,
+      "progress": 33.58209,
+      "valid_route": true
+    },
+    {
+      "segment": 133,
+      "progress": 32.835821,
+      "valid_route": true
+    },
+    {
+      "segment": 134,
+      "progress": 33.58209,
+      "valid_route": true
+    },
+    {
+      "segment": 135,
+      "progress": 61.940299,
+      "valid_route": true
+    },
+    {
+      "segment": 136,
+      "progress": 34.328358,
+      "valid_route": true
+    },
+    {
+      "segment": 137,
+      "progress": 61.19403,
+      "valid_route": true
+    },
+    {
+      "segment": 138,
+      "progress": 35.074627,
+      "valid_route": true
+    },
+    {
+      "segment": 139,
+      "progress": 60.447761,
+      "valid_route": true
+    },
+    {
+      "segment": 140,
+      "progress": 35.820896,
+      "valid_route": true
+    },
+    {
+      "segment": 141,
+      "progress": 59.701493,
+      "valid_route": true
+    },
+    {
+      "segment": 142,
+      "progress": 36.567164,
+      "valid_route": true
+    },
+    {
+      "segment": 143,
+      "progress": 35.820896,
+      "valid_route": true
+    },
+    {
+      "segment": 144,
+      "progress": 0.0,
+      "valid_route": false
+    },
+    {
+      "segment": 145,
+      "progress": 58.955224,
+      "valid_route": true
+    },
+    {
+      "segment": 146,
+      "progress": 37.313433,
+      "valid_route": true
+    },
+    {
+      "segment": 147,
+      "progress": 0.0,
+      "valid_route": false
+    },
+    {
+      "segment": 148,
+      "progress": 58.208955,
+      "valid_route": true
+    },
+    {
+      "segment": 149,
+      "progress": 38.059701,
+      "valid_route": true
+    },
+    {
+      "segment": 150,
+      "progress": 57.462687,
+      "valid_route": true
+    },
+    {
+      "segment": 151,
+      "progress": 38.80597,
+      "valid_route": true
+    },
+    {
+      "segment": 152,
+      "progress": 56.716418,
+      "valid_route": true
+    },
+    {
+      "segment": 153,
+      "progress": 39.552239,
+      "valid_route": true
+    },
+    {
+      "segment": 154,
+      "progress": 55.970149,
+      "valid_route": true
+    },
+    {
+      "segment": 155,
+      "progress": 55.223881,
+      "valid_route": true
+    },
+    {
+      "segment": 156,
+      "progress": 54.477612,
+      "valid_route": true
+    },
+    {
+      "segment": 157,
+      "progress": 53.731343,
+      "valid_route": true
+    },
+    {
+      "segment": 158,
+      "progress": 52.985075,
+      "valid_route": true
+    },
+    {
+      "segment": 159,
+      "progress": 52.238806,
+      "valid_route": true
+    },
+    {
+      "segment": 160,
+      "progress": 51.492537,
+      "valid_route": true
+    },
+    {
+      "segment": 161,
+      "progress": 50.746269,
+      "valid_route": true
+    },
+    {
+      "segment": 162,
+      "progress": 50.0,
+      "valid_route": true
+    },
+    {
+      "segment": 163,
+      "progress": 49.253731,
+      "valid_route": true
+    },
+    {
+      "segment": 164,
+      "progress": 48.507463,
+      "valid_route": true
+    },
+    {
+      "segment": 165,
+      "progress": 47.761194,
+      "valid_route": true
+    },
+    {
+      "segment": 166,
+      "progress": 47.014925,
+      "valid_route": true
+    },
+    {
+      "segment": 167,
+      "progress": 46.268657,
+      "valid_route": true
+    },
+    {
+      "segment": 168,
+      "progress": 45.522388,
+      "valid_route": true
+    },
+    {
+      "segment": 169,
+      "progress": 44.776119,
+      "valid_route": true
+    },
+    {
+      "segment": 170,
+      "progress": 44.029851,
+      "valid_route": true
+    },
+    {
+      "segment": 171,
+      "progress": 43.283582,
+      "valid_route": true
+    },
+    {
+      "segment": 172,
+      "progress": 42.537313,
+      "valid_route": true
+    },
+    {
+      "segment": 173,
+      "progress": 41.791045,
+      "valid_route": true
+    },
+    {
+      "segment": 174,
+      "progress": 41.044776,
+      "valid_route": true
+    },
+    {
+      "segment": 175,
+      "progress": 40.298507,
+      "valid_route": true
+    },
+    {
+      "segment": 176,
+      "progress": 55.223881,
+      "valid_route": true
+    },
+    {
+      "segment": 177,
+      "progress": 55.223881,
+      "valid_route": true
+    },
+    {
+      "segment": 178,
+      "progress": 54.477612,
+      "valid_route": true
+    },
+    {
+      "segment": 179,
+      "progress": 48.507463,
+      "valid_route": true
+    }
+  ]
+}

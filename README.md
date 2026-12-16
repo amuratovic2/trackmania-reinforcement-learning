@@ -35,3 +35,7 @@ python -m map_processing.connectivity "$OUTPUT"
 Run `python live_tracking.py` with A01 loaded and Python_Link active. Drive manually and stop with Ctrl+C. The script writes segment, checkpoint and position data to `runs/a01-live.csv`. Move an existing recording before starting another.
 
 The prepared segment graph is included. To rebuild it from the included navigation and jump data, run `python -m map_processing.segment_compiler data/tracks/A01`. For exploratory jump diagnostics, use `python -m map_processing.track_explorer data/tracks/A01`.
+
+## Progress rewards
+
+Compile progress values for a prepared track with `python -m reward_system.reward_compiler <track-directory>`. The compiler reads the segment graph and waypoints and writes `reward_values.json` and `reward_values.npz` in the same directory.
