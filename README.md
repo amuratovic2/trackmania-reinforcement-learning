@@ -61,3 +61,39 @@ The first command trains from the start to the selected checkpoint. Use `--captu
 ## Inspect track layers
 
 Open a prepared map with `python -m map_processing.view_track data/tracks/MyTrack/geometry_enriched.npz`. The viewer can open geometry before processing finishes. Use the layer controls to inspect navigation samples, graph connections, surface classification and jump corridors as their data becomes available. Run with `--help` to see the optional route and checkpoint layers.
+
+## Diagnostics
+
+```sh
+python -m tools.check_connection
+python -m tools.check_telemetry
+python -m tools.check_controls
+python -m tools.benchmark
+python -m tools.live_tracking --track-dir data/tracks/A01 --output runs/a01-live.csv
+python -m tools.record_telemetry --output runs/a01-telemetry.jsonl
+
+python -m map_processing.view_track data/tracks/A01/geometry_enriched.npz
+```
+
+Run the TMInterface tools individually. The controls check and benchmark send inputs to the game. Live tracking records manual driving to CSV. Use a different output filename for each recording.
+
+To check telemetry, start the recorder, load A01, and drive manually. Wait briefly at the start, accelerate straight, turn, cross the checkpoints, and respawn once. Record a jump and landing and, if possible, a valid finish. Press Ctrl+C to stop. JSONL contains one record per step or event. Checkpoint and lap events use the timestamp of the last received simulation step.
+
+To include the inputs used by a fresh training run, pass the prepared map to the recorder. Each active driving snapshot then includes a named `observation` object alongside the raw state. The four control inputs come from the manual driver's state in the snapshot. They are recorded as null when TMInterface omits the input state block.
+
+```sh
+python -m tools.record_telemetry --track-dir data/tracks/A01 --output runs/a01-manual-sensors.jsonl
+```
+
+After recording `runs/a01-telemetry.jsonl` with the command above, compare the observations offline. For a recording from another map, pass its prepared directory with `--track-dir`.
+
+```sh
+python -m tools.compare_observations runs/a01-telemetry.jsonl
+python -m tools.compare_observations runs/a01-telemetry.jsonl --include-environment
+```
+
+The comparison uses airborne periods with at least five consecutive samples without wheel contact. The first subsequent contact marks the reference landing. It reports the earliest geometric candidate in the last three seconds before takeoff within 40 m of that landing. The same rule applies to the 8 m and 24 m probes, graph jump endpoints, surface samples after the jump, and the combined method.
+
+The surface method uses one existing navigation sample from the target segment and each drivable successor up to 20 links ahead, including branches. It measures coverage from track geometry. Timing starts with decoded data and includes car localization and lookup of precomputed candidates.
+
+For offline track checks, pass a track directory to `python -m map_processing.test_collision`, `python -m map_processing.test_segment_tracker`, or `python -m reward_system.test_rewards`.
