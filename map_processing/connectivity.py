@@ -8,7 +8,7 @@ import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
-from map_processing.collision_query import CollisionWorld
+from map_processing.collision_query import CollisionWorld, probe_ground
 
 
 def check_connection(world, a, b):
@@ -32,10 +32,7 @@ def check_connection(world, a, b):
     for t in np.linspace(0, 1, steps + 1)[1:-1]:
         p = a + delta * t
 
-        hit = world.raycast(
-            p + [0, 0.6, 0],
-            p - [0, 0.6, 0]
-        )
+        hit = probe_ground(world, p, 0.6)
 
         if hit is None:
             return "ground_gap"

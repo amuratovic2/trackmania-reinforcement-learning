@@ -10,11 +10,12 @@ import numpy as np
 from shapely.geometry import Polygon, mapping
 from shapely.ops import unary_union
 
-from map_processing.gate_generator import (
+from map_processing.distance_field import (
     load_track,
     build_adjacency,
     build_surface_triangles
 )
+from map_processing.jump_connections import platform_transitions
 
 
 SEGMENT_LENGTH = 32.0
@@ -57,25 +58,7 @@ def edge_key(a, b, component):
     return (component, *sorted((a, b)))
 
 
-def compile_segments(root, length):
-    begin = time.perf_counter()
-
-    (
-        positions, edges, labels, grid,
-        reachable, jumps, waypoints, spacing
-    ) = load_track(root)
-
-    with np.load(root / "gate_distance_field.npz") as data:
-        distance = data["distance"].astype(float)
-
-    adjacency = build_adjacency(
-        edges, len(positions)
-    )
-
-    triangles = build_surface_triangles(
-        edges, grid, adjacency
-    )
-
+def split_surface_triangles(triangles, positions, distance, labels, length):
     pieces = []
     shared_edges = defaultdict(list)
     node_pieces = defaultdict(set)
@@ -142,7 +125,10 @@ def compile_segments(root, length):
                     low <= distance[node] <= high
                 ):
                     node_pieces[int(node)].add(index)
+    return pieces, shared_edges, node_pieces
 
+
+def merge_surface_pieces(pieces, shared_edges):
     # Merge physically connected pieces
     # belonging to the same longitudinal band.
     parent = list(range(len(pieces)))
@@ -182,6 +168,30 @@ def compile_segments(root, length):
             for i in indices
         ])
 
+        # Fill small internal holes.
+        polygons = (
+            [shape]
+            if shape.geom_type == "Polygon"
+            else list(shape.geoms)
+        )
+
+        repaired = []
+
+        for polygon in polygons:
+            if polygon.geom_type != "Polygon":
+                continue
+
+            holes = [
+                ring for ring in polygon.interiors
+                if Polygon(ring).area > 32.0
+            ]
+
+            repaired.append(
+                Polygon(polygon.exterior, holes)
+            )
+
+        shape = unary_union(repaired)
+
         segment_id = len(segments)
 
         vertices = np.concatenate([
@@ -204,7 +214,10 @@ def compile_segments(root, length):
             "next": [],
             "previous": []
         })
+    return segments, piece_to_segment
 
+
+def connect_segments(segments, shared_edges, piece_to_segment, node_pieces, distance, length, transitions):
     def connect(a, b):
         if a == b:
             return
@@ -253,16 +266,86 @@ def compile_segments(root, length):
     jump_links = set()
     unresolved_jumps = []
 
-    for i, jump in enumerate(jumps):
-        a = segment_for_node(jump["source_node"])
-        b = segment_for_node(jump["target_node"])
+    connections = sorted({(source, target) for source, target, _ in transitions})
+    for i, (source, target, launch_nodes) in enumerate(transitions):
+        launch_segments = {
+            segment_for_node(node) for node in (*launch_nodes, source)
+        } - {None}
+        b = segment_for_node(target)
 
-        if a is None or b is None:
+        if not launch_segments or b is None:
             unresolved_jumps.append(i)
             continue
 
-        connect(a, b)
-        jump_links.add((a, b))
+        for a in sorted(launch_segments):
+            if a != b:
+                connect(a, b)
+                jump_links.add((a, b))
+    return connections, jump_links, unresolved_jumps
+
+
+def save_segment_mesh(root, pieces, piece_to_segment):
+    # Save original 3D pieces for visualization.
+    mesh_vertices = []
+    mesh_faces = []
+    mesh_ids = []
+
+    for i, piece in enumerate(pieces):
+        poly = piece["vertices"]
+        offset = len(mesh_vertices)
+
+        mesh_vertices.extend(poly)
+
+        for j in range(1, len(poly) - 1):
+            mesh_faces.append([
+                3, offset, offset + j, offset + j + 1
+            ])
+
+            mesh_ids.append(piece_to_segment[i])
+
+    np.savez_compressed(
+        root / "segment_mesh.npz",
+        vertices=np.asarray(
+            mesh_vertices, dtype=np.float32
+        ),
+        faces=np.asarray(
+            mesh_faces, dtype=np.int32
+        ).ravel(),
+        segment_ids=np.asarray(
+            mesh_ids, dtype=np.int32
+        )
+    )
+
+
+def compile_segments(root, length):
+    begin = time.perf_counter()
+
+    (
+        positions, edges, labels, grid,
+        reachable, jumps, waypoints, spacing
+    ) = load_track(root)
+
+    with np.load(root / "gate_distance_field.npz") as data:
+        distance = data["distance"].astype(float)
+
+    adjacency = build_adjacency(
+        edges, len(positions)
+    )
+
+    triangles = build_surface_triangles(
+        edges, grid, adjacency
+    )
+
+    pieces, shared_edges, node_pieces = split_surface_triangles(
+        triangles, positions, distance, labels, length
+    )
+
+    segments, piece_to_segment = merge_surface_pieces(pieces, shared_edges)
+
+    transitions = platform_transitions(root, jumps, positions, labels, reachable, spacing)
+    connections, jump_links, unresolved_jumps = connect_segments(
+        segments, shared_edges, piece_to_segment, node_pieces, distance, length, transitions
+    )
 
     # Identify the initial segment.
     start = next(
@@ -317,7 +400,8 @@ def compile_segments(root, length):
     print(f"Start segment: {start_segment}")
     print(f"Spawn polygon distance: {offset:.3f}m")
 
-    if offset > spacing:
+    # A diagonal cell can span sqrt(2) times the sample spacing.
+    if offset > np.sqrt(2) * spacing:
         raise RuntimeError(
             "Start position too far from segment geometry"
         )
@@ -334,41 +418,13 @@ def compile_segments(root, length):
                 visited.add(other)
                 stack.append(other)
 
-    # Save original 3D pieces for visualization.
-    mesh_vertices = []
-    mesh_faces = []
-    mesh_ids = []
-
-    for i, piece in enumerate(pieces):
-        poly = piece["vertices"]
-        offset = len(mesh_vertices)
-
-        mesh_vertices.extend(poly)
-
-        for j in range(1, len(poly) - 1):
-            mesh_faces.append([
-                3, offset, offset + j, offset + j + 1
-            ])
-
-            mesh_ids.append(piece_to_segment[i])
-
-    np.savez_compressed(
-        root / "segment_mesh.npz",
-        vertices=np.asarray(
-            mesh_vertices, dtype=np.float32
-        ),
-        faces=np.asarray(
-            mesh_faces, dtype=np.int32
-        ).ravel(),
-        segment_ids=np.asarray(
-            mesh_ids, dtype=np.int32
-        )
-    )
+    save_segment_mesh(root, pieces, piece_to_segment)
 
     result = {
         "segment_length": length,
         "start_segment": start_segment,
         "segments": segments,
+        "platform_connections": connections,
         "jump_links": sorted(jump_links)
     }
 

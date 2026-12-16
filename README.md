@@ -15,20 +15,16 @@ Adnan Ćorović contributed the initial track processing and viewer. This milest
 
 Open the archived track from the repository root with `python -m map_processing.view_track data/tracks/A01/geometry_enriched.npz`. The viewer uses local data and opens a desktop window.
 
-To extract a new track with the team's existing TMNF-C extractor image, run the following commands. Set `GAME` to the directory of your own TMNF installation and set `TRACK` to a Challenge.Gbx path relative to that directory.
+## Prepare a track
+
+With the team's TMNF-C image `tmnf-extractor:1.0` available in Docker, pass a challenge file and a new output directory.
 
 ```sh
-GAME="/path/to/TmNationsForever"
-TRACK="GameData/Tracks/Campaigns/Nations/White/A01-Race.Challenge.Gbx"
-OUTPUT=data/tracks/A01-rebuild
-docker run --rm -v "$GAME:/game:ro" -v "$PWD:/project" -v tmnf-assets-cache:/cache \
-  --entrypoint python3 tmnf-extractor:1.0 /project/map_processing/inventory.py \
-  "/game/$TRACK" --packs /game/Packs --cache /cache/game --output "/project/$OUTPUT"
-python -m map_processing.enrich_geometry "$OUTPUT/geometry_direct.npz" --output "$OUTPUT/geometry_enriched.npz"
-python -m map_processing.waypoints "$OUTPUT"
-python -m map_processing.surface_sampling "$OUTPUT/geometry_enriched.npz" --spacing 4
-python -m map_processing.connectivity "$OUTPUT"
+./prepare-track "/path/to/Track.Challenge.Gbx" data/tracks/MyTrack \
+  --game-dir "/path/to/TmNationsForever"
 ```
+
+The command extracts the track geometry, builds navigation and jump data, and compiles segments and rewards. Add `--road-candidates` to restrict navigation sampling to road block families.
 
 ## A01 live tracking
 

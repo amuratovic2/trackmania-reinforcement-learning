@@ -5,17 +5,26 @@ from pathlib import Path
 
 import numpy as np
 
+from map_processing.geometry_filter import road_candidate_object_ids
 
-def sample_surfaces(path, spacing, height_tolerance=0.02):
+
+def sample_surfaces(path, spacing, height_tolerance=0.02, *, road_candidates=False):
     start = time.perf_counter()
 
     with np.load(path) as data:
         triangles = data["triangles"]
-        source_ids = np.flatnonzero(data["drivable_candidate"])
+        candidate_mask = data["drivable_candidate"]
         normals = data["normals"]
         materials = data["materials"]
         surfaces = data["surfaces"]
         objects = data["objects"]
+
+    if road_candidates:
+        road_ids = road_candidate_object_ids(Path(path).parent / "objects.json")
+        candidate_mask &= np.isin(objects, road_ids)
+    source_ids = np.flatnonzero(candidate_mask)
+    if not len(source_ids):
+        raise ValueError("No driving surface triangles matched the selected filter")
 
     positions = []
     grid_coords = []
@@ -152,6 +161,7 @@ def sample_surfaces(path, spacing, height_tolerance=0.02):
     )
 
     report = {
+        "road_candidates": road_candidates,
         "spacing_m": spacing,
         "height_tolerance_m": height_tolerance,
         "source_triangles": len(source_ids),
@@ -181,6 +191,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("geometry")
     parser.add_argument("--spacing", type=float, default=2.0)
+    parser.add_argument("--road-candidates", action="store_true",
+                        help="Sample only likely Stadium road block families")
     parser.add_argument(
         "--height-tolerance", type=float, default=0.02
     )
@@ -193,5 +205,6 @@ if __name__ == "__main__":
     sample_surfaces(
         args.geometry,
         args.spacing,
-        args.height_tolerance
+        args.height_tolerance,
+        road_candidates=args.road_candidates,
     )
