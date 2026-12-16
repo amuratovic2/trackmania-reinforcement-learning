@@ -1,5 +1,13 @@
 .venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.DS_Store
+/local_archive/
 /runs/
 /models/
+
+# Local environment files
+.env
+.env.*
+!.env.example

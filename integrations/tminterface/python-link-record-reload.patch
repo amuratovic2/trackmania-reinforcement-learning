@@ -1,0 +1,44 @@
+--- Python_Link.as
++++ Python_Link.as
+@@ -35,6 +35,8 @@
+ int next_frame_requested_W = -1;
+ int on_step_period = 10;
+ bool on_connect_queued = false;
++string record_reload_map;
++uint64 record_reload_at = 0;
+ auto@ simManager = GetSimulationManager();
+ 
+ void Init_Socket(){
+@@ -50,6 +52,7 @@
+     Init_Socket();
+     next_frame_requested_H = -1;
+     RESPONSE_TIMEOUT = 2000;
++    record_reload_map = "";
+ }
+ 
+ void WaitForResponse(MessageType type){
+@@ -200,6 +203,9 @@
+                 CommandList list;
+                 list.Content = command;
+                 list.Process(CommandListProcessOption::ExecuteImmediately);
++            } else if (command.Substr(0, 21) == "trackmania_rl_reload ") {
++                record_reload_map = command.Substr(21);
++                record_reload_at = Time::Now + 2000;
+             } else {
+                 ExecuteCommand(command);
+             }
+@@ -356,6 +362,14 @@
+ }
+ 
+ void Render(){
++    if (!record_reload_map.IsEmpty() && Time::Now >= record_reload_at) {
++        string map = record_reload_map;
++        record_reload_map = "";
++        log("TrackmaniaRL: reloading " + map);
++        CommandList list;
++        list.Content = "map " + map;
++        list.Process(CommandListProcessOption::ExecuteImmediately);
++    }
+     //Bluescreens if you print every Render()
+     auto @newSock = sock.Accept(0);
+     if (@newSock !is null) {

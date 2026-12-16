@@ -1,0 +1,17 @@
+--- Python_Link.as
++++ Python_Link.as
+@@ -196,7 +196,13 @@
+             if(debug){
+                 print("Server: command "+command+" received");
+             }
+-            ExecuteCommand(command);
++            if (command.Substr(0, 12) == "save_replay ") {
++                CommandList list;
++                list.Content = command;
++                list.Process(CommandListProcessOption::ExecuteImmediately);
++            } else {
++                ExecuteCommand(command);
++            }
+             break;
+         }
+ 
