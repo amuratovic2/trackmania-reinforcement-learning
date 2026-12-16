@@ -1,0 +1,30 @@
+{
+  "segment_length": 16.0,
+  "total_segments": 117,
+  "surface_pieces": 21969,
+  "directed_connections": 108,
+  "branching_segments": 11,
+  "jump_connections": 2,
+  "unresolved_jumps": [],
+  "start_segment": 0,
+  "reachable_segments": 101,
+  "unreachable_segments": [
+    5,
+    27,
+    28,
+    33,
+    42,
+    80,
+    86,
+    87,
+    88,
+    89,
+    92,
+    95,
+    97,
+    98,
+    115,
+    116
+  ],
+  "processing_seconds": 2.328
+}

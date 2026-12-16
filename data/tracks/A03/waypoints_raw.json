@@ -1,0 +1,134 @@
+[
+  {
+    "index": 4,
+    "name": "StadiumRoadMainCheckpoint",
+    "coord": [
+      11,
+      1,
+      21
+    ],
+    "direction": 3,
+    "ground": true,
+    "variant": 0,
+    "sub_variant": 0,
+    "flags": 4096,
+    "type": "CGameCtnBlockInfoClassic",
+    "waypoint_type": "Checkpoint",
+    "no_respawn": false,
+    "spawn_local_raw": "AACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AACAQcP1yD8zMzNB",
+    "occupied_units": [
+      [
+        11,
+        1,
+        21
+      ],
+      [
+        11,
+        2,
+        21
+      ]
+    ],
+    "transform": [
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      352.0,
+      8.0,
+      704.0
+    ]
+  },
+  {
+    "index": 24,
+    "name": "StadiumRoadMainStartLine",
+    "coord": [
+      4,
+      3,
+      9
+    ],
+    "direction": 0,
+    "ground": false,
+    "variant": 0,
+    "sub_variant": 0,
+    "flags": 0,
+    "type": "CGameCtnBlockInfoClassic",
+    "waypoint_type": "Start",
+    "no_respawn": false,
+    "spawn_local_raw": "AACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AACAQaRwDUAzMzNB",
+    "occupied_units": [
+      [
+        4,
+        3,
+        9
+      ],
+      [
+        4,
+        4,
+        9
+      ]
+    ],
+    "transform": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      -0.0,
+      0.0,
+      1.0,
+      128.0,
+      24.0,
+      288.0
+    ]
+  },
+  {
+    "index": 60,
+    "name": "StadiumRoadMainFinishLine",
+    "coord": [
+      29,
+      1,
+      8
+    ],
+    "direction": 2,
+    "ground": true,
+    "variant": 0,
+    "sub_variant": 0,
+    "flags": 4096,
+    "type": "CGameCtnBlockInfoClassic",
+    "waypoint_type": "Finish",
+    "no_respawn": false,
+    "spawn_local_raw": "AACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AACAQZqZ2T8zMzNB",
+    "occupied_units": [
+      [
+        29,
+        1,
+        8
+      ],
+      [
+        29,
+        2,
+        8
+      ]
+    ],
+    "transform": [
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      -0.0,
+      0.0,
+      -1.0,
+      960.0,
+      8.0,
+      288.0
+    ]
+  }
+]

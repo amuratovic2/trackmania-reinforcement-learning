@@ -1,0 +1,68 @@
+{
+  "map_name": "A03-Race",
+  "map_uid": "mWxQhvvPOoNfPaq18j3dokLqyO7",
+  "sha256": "6262c9b78c74dd1eee415423471405193ab578b687515c6d093de17b37885cd3",
+  "collection": "Stadium",
+  "grid_size": [
+    32,
+    32,
+    32
+  ],
+  "block_size": 32.0,
+  "block_height": 8.0,
+  "original_blocks": 318,
+  "reconstructed_blocks": 1146,
+  "corpora": 1086,
+  "collision_objects": 1085,
+  "collision_surfaces": 1144,
+  "triangles": 111990,
+  "material_triangle_counts": {
+    "0": 15864,
+    "2": 3588,
+    "3": 842,
+    "4": 56234,
+    "9": 14080,
+    "10": 3020,
+    "13": 1580,
+    "16": 16434,
+    "22": 76,
+    "28": 272
+  },
+  "block_types": {
+    "StadiumSculptBridgeSuspendSlope2Mirror": 2,
+    "StadiumSculptBridgeSuspendSlope2": 2,
+    "StadiumTubeRoad": 12,
+    "StadiumRoadMainCheckpoint": 1,
+    "StadiumRoadMainBiSlopeStart": 3,
+    "StadiumRoadMainGTCurve5": 1,
+    "StadiumRoadMain": 14,
+    "StadiumTube": 5,
+    "StadiumTubePillar": 9,
+    "StadiumRoadMainSlopeStraight": 2,
+    "StadiumRoadMainBiSlopeEnd": 3,
+    "StadiumRoadMainGTCurve4": 1,
+    "StadiumRoadMainGTDiag3x2": 1,
+    "StadiumRoadMainStartLine": 1,
+    "StadiumControlRoadGlass": 31,
+    "StadiumSculptBridgeSlopeEnd": 2,
+    "StadiumSculptBridgeSlopeEndMirror": 2,
+    "StadiumRoadMainFinishLine": 1,
+    "StadiumControlRoadCamera": 25,
+    "StadiumWater": 112,
+    "StadiumPool": 84,
+    "StadiumAirship": 1,
+    "StadiumControlLightBase": 1,
+    "StadiumTubeV1": 2,
+    "StadiumGrass": 828
+  },
+  "object_origins": {
+    "decoration": 2,
+    "block": 1083
+  },
+  "waypoint_types": {
+    "None": 1143,
+    "Checkpoint": 1,
+    "Start": 1,
+    "Finish": 1
+  }
+}
