@@ -34,7 +34,7 @@ python -m map_processing.connectivity "$OUTPUT"
 
 Run `python live_tracking.py` with A01 loaded and Python_Link active. Drive manually and stop with Ctrl+C. The script writes segment, checkpoint and position data to `runs/a01-live.csv`. Move an existing recording before starting another.
 
-The prepared segment graph is included. To rebuild it from the included navigation and jump data, run `python -m map_processing.segment_compiler data/tracks/A01`. For exploratory jump diagnostics, use `python -m map_processing.track_explorer data/tracks/A01`.
+The prepared segment graph is included. To rebuild it from the included navigation and jump data, run `python -m map_processing.segment_compiler data/tracks/A01`. Classify a prepared track with `python -m map_processing.surface_quality <track-directory>` and then repeat with `--classify`. Use `python -m map_processing.forward_jumps <track-directory>` to find potential jumps and write forward reachability data. These commands regenerate outputs in the track directory.
 
 ## Progress rewards
 
