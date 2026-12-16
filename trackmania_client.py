@@ -93,7 +93,9 @@ class TrackmaniaClient:
         return {
             "position": position,
             "velocity": velocity,
-            "speed": speed
+            "speed": speed,
+            "min_respawns": int(state.player_info.min_respawns),
+            "cur_checkpoint": int(state.player_info.cur_checkpoint)
         }
 
     def set_input(
