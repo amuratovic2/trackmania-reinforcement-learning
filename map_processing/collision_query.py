@@ -134,3 +134,21 @@ class CollisionWorld:
             return max_height
 
         return hit.position[1] - position[1]
+
+
+def probe_ground(world, point, tolerance):
+    """Resolve a coplanar vertical hit only when road supports both sides."""
+    vertical = np.array([0.0, tolerance, 0.0])
+    hit = world.raycast(point + vertical, point - vertical)
+    if hit is None or abs(hit.normal[1]) >= 1e-5:
+        return hit
+
+    offset = 0.001 * np.asarray(hit.normal, dtype=float)
+    samples = [
+        world.raycast(point + sign * offset + vertical, point + sign * offset - vertical)
+        for sign in (-1, 1)
+    ]
+    if all(sample is not None and sample.normal[1] >= 0.5
+           and abs(sample.position[1] - hit.position[1]) <= 0.05 for sample in samples):
+        return samples[0]
+    return hit

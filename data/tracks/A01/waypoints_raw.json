@@ -1,0 +1,193 @@
+[
+  {
+    "index": 0,
+    "name": "StadiumPlatformCheckpoint",
+    "coord": [
+      30,
+      2,
+      9
+    ],
+    "direction": 2,
+    "ground": false,
+    "variant": 0,
+    "sub_variant": 0,
+    "flags": 0,
+    "type": "CGameCtnBlockInfoClassic",
+    "waypoint_type": "Checkpoint",
+    "no_respawn": false,
+    "spawn_local_raw": "AACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AACAQQAAAEEAAIBB",
+    "occupied_units": [
+      [
+        30,
+        2,
+        9
+      ],
+      [
+        30,
+        3,
+        9
+      ],
+      [
+        30,
+        4,
+        9
+      ]
+    ],
+    "transform": [
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      -0.0,
+      0.0,
+      -1.0,
+      992.0,
+      16.0,
+      320.0
+    ]
+  },
+  {
+    "index": 43,
+    "name": "StadiumRoadMainStartLine",
+    "coord": [
+      5,
+      11,
+      21
+    ],
+    "direction": 3,
+    "ground": false,
+    "variant": 0,
+    "sub_variant": 0,
+    "flags": 0,
+    "type": "CGameCtnBlockInfoClassic",
+    "waypoint_type": "Start",
+    "no_respawn": false,
+    "spawn_local_raw": "AACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AACAQaRwDUAzMzNB",
+    "occupied_units": [
+      [
+        5,
+        11,
+        21
+      ],
+      [
+        5,
+        12,
+        21
+      ]
+    ],
+    "transform": [
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      160.0,
+      88.0,
+      704.0
+    ]
+  },
+  {
+    "index": 105,
+    "name": "StadiumRoadMainFinishLine",
+    "coord": [
+      0,
+      14,
+      5
+    ],
+    "direction": 1,
+    "ground": false,
+    "variant": 0,
+    "sub_variant": 0,
+    "flags": 0,
+    "type": "CGameCtnBlockInfoClassic",
+    "waypoint_type": "Finish",
+    "no_respawn": false,
+    "spawn_local_raw": "AACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AACAQZqZ2T8zMzNB",
+    "occupied_units": [
+      [
+        0,
+        14,
+        5
+      ],
+      [
+        0,
+        15,
+        5
+      ]
+    ],
+    "transform": [
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      32.0,
+      112.0,
+      160.0
+    ]
+  },
+  {
+    "index": 134,
+    "name": "StadiumCheckpointRingV",
+    "coord": [
+      15,
+      10,
+      5
+    ],
+    "direction": 1,
+    "ground": false,
+    "variant": 0,
+    "sub_variant": 0,
+    "flags": 0,
+    "type": "CGameCtnBlockInfoClassic",
+    "waypoint_type": "Checkpoint",
+    "no_respawn": true,
+    "spawn_local_raw": "AACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AACAQQAAAEEAAIBB",
+    "occupied_units": [
+      [
+        15,
+        10,
+        5
+      ],
+      [
+        15,
+        11,
+        5
+      ],
+      [
+        15,
+        12,
+        5
+      ],
+      [
+        15,
+        13,
+        5
+      ]
+    ],
+    "transform": [
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      512.0,
+      80.0,
+      160.0
+    ]
+  }
+]

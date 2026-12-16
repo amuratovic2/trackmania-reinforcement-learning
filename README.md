@@ -39,3 +39,13 @@ The prepared segment graph is included. To rebuild it from the included navigati
 ## Progress rewards
 
 Compile progress values for a prepared track with `python -m reward_system.reward_compiler <track-directory>`. The compiler reads the segment graph and waypoints and writes `reward_values.json` and `reward_values.npz` in the same directory.
+
+## PPO training
+
+Load the matching track in TMNF with Python_Link running, then start a brief training run.
+
+```sh
+./train new 1 A01
+```
+
+Use a different prepared track name or pass its directory with `--track-dir`. The trainer collects ten attempts per generation, updates the policy and saves a PPO checkpoint, trajectories and metrics under `runs/`. Use `./train resume runs/RUN-DIRECTORY 1` to add a generation or `./train --help` to list the available commands.

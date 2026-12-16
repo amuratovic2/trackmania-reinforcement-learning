@@ -1,6 +1,7 @@
 import socket
 import struct
 import math
+from select import select
 
 from enum import IntEnum
 from tminterface.structs import SimStateData
@@ -12,12 +13,16 @@ class MessageType(IntEnum):
     LAP_CHANGED = 3
     CONNECT = 5
     SET_SPEED = 6
+    REWIND_TO_STATE = 7
     GET_STATE = 9
     SET_INPUT = 10
     GIVE_UP = 11
+    PREVENT_FINISH = 12
     SHUTDOWN = 13
+    EXECUTE_COMMAND = 14
     SET_TIMEOUT = 15
     SET_STEP_PERIOD = 19
+    IS_IN_MENUS = 22
 
 
 class TrackmaniaClient:
@@ -64,6 +69,10 @@ class TrackmaniaClient:
             "<i", self.receive_exact(4)
         )[0]
 
+    def wait_for_callback(self, timeout):
+        readable, _, _ = select([self.sock], [], [], timeout)
+        return bool(readable)
+
     def send_int(self, value):
         self.sock.sendall(struct.pack("<i", value))
 
@@ -95,7 +104,8 @@ class TrackmaniaClient:
             "velocity": velocity,
             "speed": speed,
             "min_respawns": int(state.player_info.min_respawns),
-            "cur_checkpoint": int(state.player_info.cur_checkpoint)
+            "cur_checkpoint": int(state.player_info.cur_checkpoint),
+            "race_finished": bool(state.player_info.race_finished)
         }
 
     def set_input(
@@ -134,8 +144,28 @@ class TrackmaniaClient:
             )
         )
 
+    def is_in_menus(self):
+        self.send_int(MessageType.IS_IN_MENUS)
+        return bool(self.read_int())
+
     def give_up(self):
         self.send_int(MessageType.GIVE_UP)
+
+    def prevent_finish(self):
+        self.send_int(MessageType.PREVENT_FINISH)
+
+    def execute_command(self, command):
+        command = command.encode("utf-8")
+        self.sock.sendall(struct.pack("<ii", MessageType.EXECUTE_COMMAND, len(command)) + command)
+
+    def save_replay(self, filename):
+        self.execute_command(f'save_replay "{filename}"')
+        # The plugin handles the next request after the save command returns.
+        self.is_in_menus()
+
+    def rewind_to_state(self, state):
+        self.sock.sendall(struct.pack("<ii", MessageType.REWIND_TO_STATE, len(state.data)))
+        self.sock.sendall(state.data)
 
     def set_timeout(self, milliseconds):
         self.sock.sendall(
