@@ -57,3 +57,7 @@ Start a section run from an existing full-race checkpoint on the same prepared t
 ```
 
 The first command trains from the start to the selected checkpoint. Use `--capture` to save simulation states on confirmed crossings. A checkpoint-to-finish run uses moving starts collected with the source section policy. Use `--resume` to continue the selected section.
+
+## Inspect track layers
+
+Open a prepared map with `python -m map_processing.view_track data/tracks/MyTrack/geometry_enriched.npz`. The viewer can open geometry before processing finishes. Use the layer controls to inspect navigation samples, graph connections, surface classification and jump corridors as their data becomes available. Run with `--help` to see the optional route and checkpoint layers.
