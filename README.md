@@ -1,66 +1,94 @@
-# TrackMania RL · Initial game connection
+# TrackMania RL
 
-This snapshot reconstructs the earliest available version from the source files saved in VS Code Local History on 28 November 2026. The dependency pin and these instructions were added to make the historical code easier to run.
+Train a PPO driving agent in TrackMania Nations Forever (TMNF). The project includes a track preparation pipeline, a 3D viewer for track geometry and navigation, and tools for recording telemetry and inspecting training runs.
 
-With Python 3.12, install the client dependency using `python -m pip install -r requirements.txt`. Start TrackMania Nations Forever with TMInterface and the Python_Link plugin on port 8478. Run the scripts individually while a track is loaded.
+Prepared data for A01, A02 and A03 is in `data/tracks/`. Use these tracks to explore the project before preparing a new map.
 
-- `python test_connection.py` checks the connection.
-- `python test_telemetry.py` reads game telemetry.
-- `python test_controls.py` tests driving inputs.
-- `python benchmark.py` benchmarks communication with the game.
+## Quick start
 
-## A01 track geometry
-
-Adnan Ćorović contributed the initial track processing and viewer. This milestone uses archived source files and the prepared A01 data with 4 m navigation sampling.
-
-Open the archived track from the repository root with `python -m map_processing.view_track data/tracks/A01/geometry_enriched.npz`. The viewer uses local data and opens a desktop window.
-
-## Prepare a track
-
-With the team's TMNF-C image `tmnf-extractor:1.0` available in Docker, pass a challenge file and a new output directory.
+Run commands from the repository root. Use Python 3.12 and activate the virtual environment before running the Python examples.
 
 ```sh
-./prepare-track "/path/to/Track.Challenge.Gbx" data/tracks/MyTrack \
-  --game-dir "/path/to/TmNationsForever"
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest
+python -m map_processing.view_track data/tracks/A01/geometry_enriched.npz
 ```
 
-The command extracts the track geometry, builds navigation and jump data, and compiles segments and rewards. Add `--road-candidates` to restrict navigation sampling to road block families.
+The tests and prepared-track viewer run offline. The viewer opens a desktop window. Use its layer controls to inspect geometry, checkpoints, jump corridors, segments, navigation samples, graph edges and surface classification. It can also open a partially processed map once `geometry_enriched.npz` exists.
 
-## A01 live tracking
+## Command reference
 
-Run `python live_tracking.py` with A01 loaded and Python_Link active. Drive manually and stop with Ctrl+C. The script writes segment, checkpoint and position data to `runs/a01-live.csv`. Move an existing recording before starting another.
+| Task | Command |
+| --- | --- |
+| Prepare a map | `./prepare-track MAP.Challenge.Gbx data/tracks/MAP` |
+| Inspect a map | `python -m map_processing.view_track data/tracks/MAP/geometry_enriched.npz` |
+| Check the game connection | `python -m tools.check_connection` |
+| Record raw telemetry | `python -m tools.record_telemetry --output runs/telemetry.jsonl` |
+| Record live segment tracking | `python -m tools.live_tracking --track-dir data/tracks/MAP --output runs/live.csv` |
+| Start training | `./train new 20 A01` |
+| Continue the latest full-race run | `./train continue 5 A01` |
+| Resume a specific run | `./train resume runs/RUN-DIRECTORY 5` |
+| Train to a checkpoint | `./train section 50 A01 --end CP1` |
+| Save a completed generation as a model | `./train save-model runs/RUN-DIRECTORY 20 my-model` |
+| Drive with a saved model | `./train drive my-model A01` |
+| Inspect training trajectories | `python -m tools.view_trajectories runs/RUN-DIRECTORY/trajectories.csv --track-dir data/tracks/A01` |
 
-The prepared segment graph is included. To rebuild it from the included navigation and jump data, run `python -m map_processing.segment_compiler data/tracks/A01`. Classify a prepared track with `python -m map_processing.surface_quality <track-directory>` and then repeat with `--classify`. Use `python -m map_processing.forward_jumps <track-directory>` to find potential jumps and write forward reachability data. These commands regenerate outputs in the track directory.
+Use `./prepare-track --help`, `./train --help`, or `./train SUBCOMMAND --help` for argument details.
 
-## Progress rewards
+## Connect to the game
 
-Compile progress values for a prepared track with `python -m reward_system.reward_compiler <track-directory>`. The compiler reads the segment graph and waypoints and writes `reward_values.json` and `reward_values.npz` in the same directory.
-
-## PPO training
-
-Load the matching track in TMNF with Python_Link running, then start a brief training run.
+Live commands require TMNF, TMInterface and the Linesight `Python_Link.as` plugin. Install TMInterface and the plugin using the upstream setup instructions. If you launch through ModLoader, pass `/configstring="set custom_port 8478"` to configure the plugin port. Open the desired track in the game and run these checks against the local plugin at `127.0.0.1:8478`. [TMInterface installation](https://donadigo.com/tminterface/installation) · [Linesight plugin setup](https://linesight-rl.github.io/linesight/build/html/installation.html)
 
 ```sh
-./train new 1 A01
+python -m tools.check_connection
+python -m tools.check_telemetry
 ```
 
-Use a different prepared track name or pass its directory with `--track-dir`. The trainer collects ten attempts per generation, updates the policy and saves a PPO checkpoint, trajectories and metrics under `runs/`. Use `./train resume runs/RUN-DIRECTORY 1` to add a generation or `./train --help` to list the available commands.
+The [TMInterface integration directory](integrations/tminterface/) contains patches for replay saving and record-triggered map reload. The replay and reload code currently assumes the TrackManiaMacOS directory layout.
 
-## Training by section
+## Track preparation
 
-Start a section run from an existing full-race checkpoint on the same prepared track.
+Run from the repository root after completing local setup. Docker must be running with the TMNF-C image `tmnf-extractor:1.0` available locally. On a second machine, you can import a copy of the team's existing image with `docker image load -i tmnf-extractor.tar`. Export it from the working machine with `docker image save -o tmnf-extractor.tar tmnf-extractor:1.0`. Check that the image architecture matches the target Docker environment or that emulation is available. The extractor also needs the target machine's own TMNF game files. [TMNF-C asset setup](https://github.com/adonis-singh/TMNF-C/blob/main/docs/LOCAL_ASSETS.md) · [Docker image export](https://docs.docker.com/reference/cli/docker/image/save/)
 
 ```sh
-./train section 50 A01 --end CP1
-./train section 10 A01 --end CP1 --resume --capture
-./train section 50 A01 --start CP1 --end finish
+./prepare-track "/path/to/MyTrack.Challenge.Gbx" data/tracks/MyTrack
 ```
 
-The first command trains from the start to the selected checkpoint. Use `--capture` to save simulation states on confirmed crossings. A checkpoint-to-finish run uses moving starts collected with the source section policy. Use `--resume` to continue the selected section.
+The command extracts the track geometry, builds navigation samples and connections, and compiles the segment graph and rewards. It publishes the prepared directory after all steps succeed and requires a new output path. It uses the `tmnf-assets-cache` Docker volume and defaults to the TrackManiaMacOS installation. Pass `--game-dir "/path/to/TmNationsForever"` if the installation is elsewhere. Add `--road-candidates` to restrict sampling to road block families, as used for A01 and A02.
 
-## Inspect track layers
+Before training, verify that the graph covers every required checkpoint and that the final segment reaches the finish.
 
-Open a prepared map with `python -m map_processing.view_track data/tracks/MyTrack/geometry_enriched.npz`. The viewer can open geometry before processing finishes. Use the layer controls to inspect navigation samples, graph connections, surface classification and jump corridors as their data becomes available. Run with `--help` to see the optional route and checkpoint layers.
+### Run the steps individually
+
+Use the commands below to debug individual stages. For a different track, update the GBX path and output directory.
+
+```sh
+GAME="$HOME/Library/TrackManiaMacOS/games/tmnf/prefix/drive_c/Program Files (x86)/TmNationsForever"
+TRACK_DIR=data/tracks/A01-rebuild
+
+docker run --rm -v "$GAME:/game:ro" -v "$PWD:/project" -v tmnf-assets-cache:/cache \
+  --entrypoint python3 tmnf-extractor:1.0 /project/map_processing/inventory.py \
+  /game/GameData/Tracks/Campaigns/Nations/White/A01-Race.Challenge.Gbx \
+  --packs /game/Packs --cache /cache/game --output "/project/$TRACK_DIR"
+
+python -m map_processing.enrich_geometry "$TRACK_DIR/geometry_direct.npz" --output "$TRACK_DIR/geometry_enriched.npz"
+python -m map_processing.waypoints "$TRACK_DIR"
+python -m map_processing.surface_sampling "$TRACK_DIR/geometry_enriched.npz" --spacing 2 --road-candidates
+python -m map_processing.connectivity "$TRACK_DIR"
+python -m map_processing.surface_quality "$TRACK_DIR"
+python -m map_processing.surface_quality "$TRACK_DIR" --classify
+python -m map_processing.forward_jumps "$TRACK_DIR"
+python -m map_processing.distance_field "$TRACK_DIR"
+python -m map_processing.segment_compiler "$TRACK_DIR" --length 16
+python -m reward_system.reward_compiler "$TRACK_DIR"
+```
+
+`distance_field` writes `gate_distance_field.npz` for the segment compiler. The `--classify` step reads `surface_quality_report.json`. To inspect surface portals after classification, run `python -m map_processing.surface_portals "$TRACK_DIR"`.
+
+A01 and A02 use `--road-candidates` during surface sampling.
+This restricts navigation samples to the block families shown under **Road Candidates** in the viewer. After changing this option, rerun the steps from sampling through reward compilation.
 
 ## Diagnostics
 
@@ -97,3 +125,132 @@ The comparison uses airborne periods with at least five consecutive samples with
 The surface method uses one existing navigation sample from the target segment and each drivable successor up to 20 links ahead, including branches. It measures coverage from track geometry. Timing starts with decoded data and includes car localization and lookup of precomputed candidates.
 
 For offline track checks, pass a track directory to `python -m map_processing.test_collision`, `python -m map_processing.test_segment_tracker`, or `python -m reward_system.test_rewards`.
+
+## Training
+
+Open A01-Race in TMNF and leave the race active. Python controls the car during training. For a different prepared map, load the matching track in the game and pass its folder name to `./train new`.
+
+```sh
+python -m tools.run_agent smoke --steps 1250 --speed 20
+./train new 20 A01
+```
+
+New runs save checkpoints, metrics and trajectories under `runs/`. One generation collects ten attempts before updating the policy.
+
+### Resume training
+
+```sh
+./train continue 5 A01
+./train resume "runs/RUN-DIRECTORY" 5
+```
+
+To train from the race start to a confirmed checkpoint, branch from the latest full-race checkpoint:
+
+```bash
+./train section 50 A01 --end CP1
+./train section 50 A01 --end CP1 --resume
+```
+
+The section run inherits the policy and reward references. A successful section ends at the checkpoint and prints its crossing time and vehicle speed. Use normal `continue` for full races.
+
+To save restorable simulation states at the checkpoint selected by `--end`, add `--capture`:
+
+```bash
+./train section 10 A01 --end CP1 --resume --capture
+```
+
+Each confirmed crossing with a valid split writes a snapshot under the generation's `cp1-states/` directory for CP1, `cp2-states/` for CP2, and so on. The NPZ stores raw TMInterface bytes, the observation and JSON metadata with episode state and crossing measurements.
+
+To train from a checkpoint to the finish, use the latest section policy ending at that checkpoint:
+
+```bash
+./train section 50 A01 --start CP1 --end finish
+./train section 50 A01 --start CP1 --end finish --resume
+```
+
+The new section run collects twelve moving starts using the frozen source policy, then restores a randomly selected start before each training attempt. Starting states remain in the run for resume. Timing and crossing history start at their saved values, while the rollout collects rewards from the restored checkpoint onward.
+
+`continue` selects the run for the track by the save time of its latest checkpoint. For a run without checkpoints, it uses the configuration file timestamp. Use `resume` with a specific run directory to choose between runs on the same track.
+
+Both commands restore the weights, optimizer, random number generator state, and step count from the last completed generation. The example adds five generations to the selected run. If you press Ctrl+C, records from the unfinished generation go into `interrupted/`. Resuming repeats that generation from its starting checkpoint.
+
+### Save and drive with a model
+
+Save a completed generation as a named model. Open the matching track in TMNF to drive it with the frozen policy.
+
+```sh
+./train save-model runs/RUN-DIRECTORY 20 my-model
+./train drive my-model A01 --attempts 5 --sample-actions
+```
+
+### View training trajectories
+
+The trainer records positions, race times, generation numbers, and episode outcomes in `trajectories.csv`. Open the viewer in a separate terminal after the first generation finishes. Restart the viewer to load newly completed generations.
+
+```sh
+python -m tools.view_trajectories "runs/RUN-DIRECTORY/trajectories.csv" --track-dir data/tracks/A01
+python -m tools.view_trajectories "runs/RUN-DIRECTORY/trajectories.csv" --track-dir data/tracks/A01 --at-seconds 4 --snapshot "runs/RUN-DIRECTORY/ghosts.png"
+```
+
+Select **Play** for synchronized playback. **Speed** starts at 10×. Use **Time (s)** to scrub and **Generation** to select the ten attempts driven with the same policy weights. Older files with a `rollout` column group episodes by their starting rollout.
+
+Playback advances automatically to the next generation. **All generations** shows all attempts aligned by race time and colored by generation. The camera follows active cars. Trail markers fade after 0.5 seconds of simulation.
+
+## Training behavior
+
+The agent selects one of nine driving actions every 100 ms of simulation. New runs started from scratch use 110 inputs. The next mandatory checkpoint contributes its center in the car frame, signed distance along the route, and three opening extents measured left, right, and up from its center. Extents are estimated from the prepared geometry and are zero when unavailable. Road preview samples eight centerline points in the car frame, each with a validity bit. Four distances are fixed at 5, 10, 20, and 40 m. The other four use the greater of 55, 75, 100, or 130 m and the horizontal speed multiplied by 0.6, 0.9, 1.2, or 1.6 seconds, respectively. Each point also includes signed horizontal curvature, left and right road widths, and a shared surface geometry validity bit. The current cross-section provides signed distances from the car to both road edges, with a validity bit for supported cross-sections. The model also receives local angular velocity and the four wheel contact signals.
+
+Each new run gets a timestamped directory under `runs/`. The trainer collects ten attempts per generation with fixed weights, then updates the model with PPO and saves `generations/<number>/ppo.zip`. It exports positions and metrics to `trajectories.csv` and `monitor.csv`. PPO uses a discount factor of 1. Episode outcomes include `finish`, `off_track`, `overturned`, `stuck`, and `time_limit`. The 120-second limit truncates the episode. Failed or timed-out attempts incur a 25-point penalty.
+
+A car is marked `stuck` after five seconds of simulation on the ground without a new progress record or at least 2 m of movement. Going airborne or respawning resets the timer.
+
+The environment uses wheel contacts for episode termination. Resuming restores the observation settings stored in the run. New runs created with `--init-from` use the source checkpoint’s observation layout.
+
+During track learning, each confirmed checkpoint gives its fixed reward and collects the first ten crossing times measured from the start. The fastest of those ten becomes the checkpoint's fixed reference for timing rewards at two points per second, with a penalty capped at ten points. Training switches to speed rewards between generations once two consecutive 50-attempt blocks each contain at least 30 valid finishes and enough complete split records are available. This phase uses new references from the fastest qualifying lap among the last 50 valid finishes and enables timing rewards for virtual splits and the finish. Each generation stores the pace state in `pace-state.json` and splits and reward breakdowns in `pace-results.json`. Use `--speed-rewards` when resuming to request the switch manually. Speed training uses a learning rate of 0.00005. It drops to 0.000025 after three consecutive 50-generation speed blocks each finish at least 80% of their attempts and the three mean finish times span less than 50 ms.
+
+The environment records a valid finish from the final checkpoint callback. Subsequent attempts normally restore the saved starting state through the simulation callback. Near the final block, the off-track detector gives the game time to confirm the finish.
+
+A fall is confirmed when the car drops below the lowest drivable geometry or stays on the ground away from drivable samples for at least one second after a sufficient drop. At track height, the attempt ends after one second of ground contact outside the reachable segment footprint. The footprint has 2 m of edge tolerance and 5 m of protection near the start. Normal airborne driving or returning to the footprint resets off-track timing.
+
+An overturn ends the attempt after 1.5 seconds of simulation upside down below 7.2 km/h.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `map_processing/` | Track extraction, road and jump analysis, navigation graphs and 3D viewer |
+| `race_environment/` and `trackmania_env.py` | Race state, observations, termination and Gymnasium environment |
+| `reward_system/` | Progress rewards, timing and virtual checkpoints |
+| `training/` | PPO, generation collection, training phases, evaluation and run management |
+| `tools/` | Command-line entry points, diagnostics, model driving and trajectory playback |
+| `integrations/tminterface/` | Python_Link patches for game integration |
+| `data/tracks/` | Prepared track geometry and navigation data |
+| `tests/` | Automated tests |
+
+Generated runs, saved models, the virtual environment and local archives stay in ignored directories. See the [changelog](CHANGELOG.md) for implementation history and the [experiment log](docs/experiments.md) for training configurations, results and known gaps.
+
+### Training internals
+
+- `tools/run_agent.py` handles the `./train` command line.
+- `training/runner.py` coordinates generations. `training/collection.py` runs attempts and records race and sensor data.
+- `training/algorithms/ppo.py` owns PPO action selection during training, rollout collection, updates and checkpoint I/O.
+- `training/phases.py` handles timing references and decides when to change training phases.
+- `training/run_store.py` manages run configuration and committed logs. `training/sections.py` handles section runs and saved starts.
+- `training/records.py` handles in-game records and replays. `training/evaluation.py` archives checkpoints and drives frozen models.
+
+New run configurations record the algorithm. Older runs default to PPO, and existing PPO archives can still be driven by name.
+
+### Race environment and map processing
+
+- `trackmania_env.py` coordinates TMInterface callbacks, race state and the Gymnasium API.
+- `race_environment/observations.py` defines sensor options, column names and observation encoding. `race_environment/telemetry.py` reads shared facts from simulation snapshots.
+- `race_environment/detectors.py` tracks impacts, falls and stalled attempts. `race_environment/snapshots.py` handles checkpoint capture and restoration.
+- `map_processing/segment_compiler.py` cuts the driving surface into bands, merges pieces, connects segments and exports the graph and mesh.
+- `map_processing/forward_jumps.py` simulates candidate jumps, validates landings and explores reachable surfaces. The track viewer uses `map_processing/visualization.py` for mesh construction and layer visibility.
+
+## Authors
+
+- Kenan Abadžić ([KenanTacta](https://github.com/KenanTacta))
+- Adnan Ćorović ([acorovic1](https://github.com/acorovic1))
+- Harun Mioč ([harunmioc](https://github.com/harunmioc))
+- Alem Muratović ([amuratovic2](https://github.com/amuratovic2))
