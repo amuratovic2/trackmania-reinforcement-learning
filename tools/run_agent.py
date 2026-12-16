@@ -142,6 +142,21 @@ def main():
     continuation.add_argument("--runs-dir", type=Path, default=RUNS)
     add_resume_arguments(continuation)
 
+    section = commands.add_parser("section", help="Train from the start to a mandatory checkpoint")
+    section.add_argument("generations", type=positive_int)
+    section.add_argument("track", metavar="TRACK")
+    section.add_argument("--start", type=str.upper, metavar="CP")
+    section.add_argument("--end", required=True, type=str.upper, metavar="CP|FINISH")
+    section.add_argument("--runs-dir", type=Path, default=RUNS)
+    section.add_argument("--resume", action="store_true")
+    section.add_argument("--capture", action="store_true",
+                         help="Save restorable simulation snapshots at the --end checkpoint")
+    section.add_argument("--capture-cp1", action="store_true",
+                         help="Save restorable simulation snapshots when --end is CP1")
+    section.add_argument("--speed-learning-rate", type=float,
+                         help="Override the PPO learning rate in speed rewards mode")
+    add_observation_logging(section)
+
     save = commands.add_parser("save-model", help="Archive a completed generation under a model name")
     save.add_argument("run", type=Path)
     save.add_argument("generation", type=positive_int)
@@ -210,6 +225,36 @@ def main():
             args.runs_dir, track_dir, args.speed, args.port, args.seed,
             init_from=args.init_from,
         )
+    elif args.mode == "section":
+        from training.sections import create_section_run
+
+        track_dir = prepared_track(parser, args.track, None)
+        waypoints = json.loads((track_dir / "waypoints.json").read_text())
+        count = sum(w["type"] == "Checkpoint" for w in waypoints)
+        targets = {f"CP{i}": i for i in range(1, count + 1)}
+        start = targets.get(args.start)
+        if args.start is not None and start is None:
+            parser.error(f"Unknown starting checkpoint {args.start} on {track_dir.name}.")
+        if start is not None and args.end != "FINISH":
+            parser.error("--start currently requires --end finish.")
+        if args.end not in targets and not (start is not None and args.end == "FINISH"):
+            parser.error(f"Unknown mandatory checkpoint {args.end} on {track_dir.name}.")
+        target = targets.get(args.end)
+        if (args.capture or args.capture_cp1) and target is None:
+            parser.error("--capture requires a checkpoint as --end.")
+        if args.capture_cp1 and target != 1:
+            parser.error("--capture-cp1 requires --end CP1.")
+        run = latest_run(track_dir, args.runs_dir, section_end=target, section_start=start) if args.resume else None
+        if run is None:
+            if args.resume:
+                parser.error(f"No section run for {track_dir.name} ending at {args.end}.")
+            source = latest_run(track_dir, args.runs_dir, section_end=start)
+            if source is None:
+                parser.error(f"No source training run for {track_dir.name} ({args.start or 'full race'}).")
+            try:
+                run = create_section_run(args.runs_dir, source, target, section_start=start)
+            except (OSError, ValueError, RuntimeError) as error:
+                parser.error(str(error))
     elif args.mode == "continue":
         track_dir = prepared_track(parser, args.track, None)
         run = latest_run(track_dir, args.runs_dir)
@@ -225,7 +270,8 @@ def main():
     run_training(run, args.generations, speed_rewards=getattr(args, "speed_rewards", False),
                  speed_learning_rate=rate,
                  observation_attempts=getattr(args, "log_observations", None) or 0,
-                 log_every_generation=getattr(args, "log_every_generation", False))
+                 log_every_generation=getattr(args, "log_every_generation", False),
+                 capture_checkpoint=getattr(args, "capture", False) or getattr(args, "capture_cp1", False))
 
 
 if __name__ == "__main__":

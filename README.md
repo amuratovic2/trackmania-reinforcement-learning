@@ -49,3 +49,15 @@ Load the matching track in TMNF with Python_Link running, then start a brief tra
 ```
 
 Use a different prepared track name or pass its directory with `--track-dir`. The trainer collects ten attempts per generation, updates the policy and saves a PPO checkpoint, trajectories and metrics under `runs/`. Use `./train resume runs/RUN-DIRECTORY 1` to add a generation or `./train --help` to list the available commands.
+
+## Training by section
+
+Start a section run from an existing full-race checkpoint on the same prepared track.
+
+```sh
+./train section 50 A01 --end CP1
+./train section 10 A01 --end CP1 --resume --capture
+./train section 50 A01 --start CP1 --end finish
+```
+
+The first command trains from the start to the selected checkpoint. Use `--capture` to save simulation states on confirmed crossings. A checkpoint-to-finish run uses moving starts collected with the source section policy. Use `--resume` to continue the selected section.

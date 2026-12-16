@@ -21,12 +21,13 @@ from training.run_store import (
     ATTEMPTS_PER_GENERATION, CHECKPOINT_REFERENCES, LOGS, PACE_STATE,
     exclusive_lock, publish_logs, restore_random_state, save_random_state, write_json,
 )
+from training.sections import prepare_section_starts
 
 
 def train_generations(env, run, generations, seed, *, attempts=ATTEMPTS_PER_GENERATION,
                       init_from=None, speed_references=None, auto_speed_config=None,
                       speed_learning_rate=None, observation_attempts=0,
-                      log_every_generation=False, force_speed=False,
+                      log_every_generation=False, force_speed=False, capture_checkpoint=False,
                       algorithm_name="ppo"):
     algorithm = get_algorithm(algorithm_name)
     pace = getattr(env.rewards, "pace", None)
@@ -102,6 +103,8 @@ def train_generations(env, run, generations, seed, *, attempts=ATTEMPTS_PER_GENE
                 "episode_offset": episode_offset,
                 "algorithm_name": algorithm_name,
             }
+            if capture_checkpoint:
+                collection_options["capture_directory"] = pending / f"cp{env.section_end}-states"
             if observations is not None:
                 writer = csv.writer(observations)
                 fields = env.observation_fields()
@@ -144,7 +147,8 @@ def train_generations(env, run, generations, seed, *, attempts=ATTEMPTS_PER_GENE
 
 
 def run_training(run, generations, *, speed_rewards=False,
-                 speed_learning_rate=None, observation_attempts=0, log_every_generation=False):
+                 speed_learning_rate=None, observation_attempts=0, log_every_generation=False,
+                 capture_checkpoint=False):
     with exclusive_lock(run / ".trainer.lock"):
         config_path = run / "config.json"
         config = json.loads(config_path.read_text())
@@ -153,6 +157,13 @@ def run_training(run, generations, *, speed_rewards=False,
             if config.get("attempts_per_generation") != ATTEMPTS_PER_GENERATION:
                 config["attempts_per_generation"] = ATTEMPTS_PER_GENERATION
                 write_json(config_path, config)
+            section_end = config.get("section_end")
+            section_start = config.get("section_start")
+            section_run = section_end is not None or section_start is not None
+            if capture_checkpoint and section_end is None:
+                raise ValueError("Checkpoint capture requires a section run.")
+            if section_run and speed_rewards:
+                raise ValueError("Section runs inherit their source reward phase.")
             speed_references = config.get("speed_references_ms")
             if speed_references is not None:
                 print(f"Speed rewards: finish +25, reference times (ms) {speed_references}", flush=True)
@@ -169,8 +180,9 @@ def run_training(run, generations, *, speed_rewards=False,
                 track_dir, speed=config["speed"], port=port,
                 **observation_options(config),
                 reset_when_stuck=config.get("reset_when_stuck", False),
-                record_finish=record_finishes(run, track_dir),
-                reload_map=prepare_reload_map(track_dir),
+                section_end=section_end, capture_checkpoint=capture_checkpoint,
+                record_finish=record_finishes(run, track_dir) if not section_run else None,
+                reload_map=prepare_reload_map(track_dir) if not section_run else None,
                 virtual_gates=gates,
             )
             if speed_references is not None and virtual_config is not None:
@@ -178,15 +190,17 @@ def run_training(run, generations, *, speed_rewards=False,
                 print(f"Virtual checkpoints: fixed reference times (ms) {env.rewards.virtual.references}",
                       flush=True)
             try:
+                if section_start is not None:
+                    env.section_starts = prepare_section_starts(env, run, config)
                 train_generations(
                     env, run, generations, config["seed"],
                     init_from=config.get("init_from"),
                     speed_references=speed_references,
-                    auto_speed_config=config,
-                    speed_learning_rate=speed_learning_rate,
+                    auto_speed_config=config if not section_run else None,
+                    speed_learning_rate=speed_learning_rate or config.get("section_learning_rate"),
                     observation_attempts=observation_attempts,
                     log_every_generation=log_every_generation,
-                    force_speed=speed_rewards,
+                    force_speed=speed_rewards, capture_checkpoint=capture_checkpoint,
                     algorithm_name=config.get("algorithm", "ppo"),
                 )
             except KeyboardInterrupt:

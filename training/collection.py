@@ -3,6 +3,7 @@ from math import dist
 
 from trackmania_env import ACTIONS
 from training.algorithms import get_algorithm
+from training.sections import save_checkpoint_capture
 
 REWARD_PARTS = (
     "progress_reward", "checkpoint_reward", "pace_reward", "finish_reward",
@@ -36,7 +37,7 @@ def format_pace_splits(rewards):
 
 def collect_generation(env, model, generation, trace, metrics, *, attempts,
                        episode_offset, pace_results=None, observation_log=None, observation_attempts=0,
-                       algorithm_name="ppo"):
+                       capture_directory=None, algorithm_name="ppo"):
     """Collect a generation of attempts, including both kinds of episode ending."""
     algorithm = get_algorithm(algorithm_name)
     batch = algorithm.GenerationBatch(env, model, attempts, bootstrap_timeouts=pace_results is None)
@@ -89,6 +90,11 @@ def collect_generation(env, model, generation, trace, metrics, *, attempts,
             episode_reward, info["progress"], info["respawns"], info["race_finished"],
             info["end_reason"],
         ))
+        capture_log = {}
+        if capture_directory is not None and "checkpoint_snapshot" in info:
+            capture_log["checkpoint_capture"] = save_checkpoint_capture(
+                capture_directory, info["checkpoint_snapshot"], obs, generation, attempt, episode, info, parts,
+            )
         if parts is not None:
             virtual = getattr(env.rewards, "virtual", None)
             virtual_log = {"virtual_crossings_ms": virtual.crossings} if virtual is not None else {}
@@ -97,7 +103,7 @@ def collect_generation(env, model, generation, trace, metrics, *, attempts,
                 "race_time_ms": info["race_time_ms"], "race_finished": info["race_finished"],
                 "end_reason": info["end_reason"], "total_reward": episode_reward,
                 "reward_parts": parts, "splits": env.rewards.splits,
-                **virtual_log,
+                **virtual_log, **capture_log,
             })
         reason = "valid finish" if info["race_finished"] else info["end_reason"]
         if reason == "stuck" and accelerated and max_displacement < 0.5:
