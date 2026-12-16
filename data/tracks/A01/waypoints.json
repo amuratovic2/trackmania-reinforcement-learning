@@ -1,0 +1,218 @@
+[
+  {
+    "block_index": 0,
+    "block_name": "StadiumPlatformCheckpoint",
+    "type": "Checkpoint",
+    "grid_coord": [
+      30,
+      2,
+      9
+    ],
+    "no_respawn": false,
+    "spawn_position": [
+      976.0,
+      24.0,
+      304.0
+    ],
+    "spawn_rotation": [
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    "forward_candidate": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "anchor": [
+      976.0,
+      28.0,
+      304.0
+    ],
+    "bounds_min": [
+      960.0,
+      16.0,
+      288.0
+    ],
+    "bounds_max": [
+      992.0,
+      40.0,
+      320.0
+    ],
+    "trigger_validated": false
+  },
+  {
+    "block_index": 43,
+    "block_name": "StadiumRoadMainStartLine",
+    "type": "Start",
+    "grid_coord": [
+      5,
+      11,
+      21
+    ],
+    "no_respawn": false,
+    "spawn_position": [
+      171.19999980926514,
+      90.21000003814697,
+      688.0
+    ],
+    "spawn_rotation": [
+      [
+        0.0,
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "forward_candidate": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "anchor": [
+      176.0,
+      96.0,
+      688.0
+    ],
+    "bounds_min": [
+      160.0,
+      88.0,
+      672.0
+    ],
+    "bounds_max": [
+      192.0,
+      104.0,
+      704.0
+    ],
+    "trigger_validated": false
+  },
+  {
+    "block_index": 105,
+    "block_name": "StadiumRoadMainFinishLine",
+    "type": "Finish",
+    "grid_coord": [
+      0,
+      14,
+      5
+    ],
+    "no_respawn": false,
+    "spawn_position": [
+      20.800000190734863,
+      113.70000004768372,
+      176.0
+    ],
+    "spawn_rotation": [
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "forward_candidate": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "anchor": [
+      16.0,
+      120.0,
+      176.0
+    ],
+    "bounds_min": [
+      0.0,
+      112.0,
+      160.0
+    ],
+    "bounds_max": [
+      32.0,
+      128.0,
+      192.0
+    ],
+    "trigger_validated": false
+  },
+  {
+    "block_index": 134,
+    "block_name": "StadiumCheckpointRingV",
+    "type": "Checkpoint",
+    "grid_coord": [
+      15,
+      10,
+      5
+    ],
+    "no_respawn": true,
+    "spawn_position": [
+      496.0,
+      88.0,
+      176.0
+    ],
+    "spawn_rotation": [
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "forward_candidate": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "anchor": [
+      496.0,
+      96.0,
+      176.0
+    ],
+    "bounds_min": [
+      480.0,
+      80.0,
+      160.0
+    ],
+    "bounds_max": [
+      512.0,
+      112.0,
+      192.0
+    ],
+    "trigger_validated": false
+  }
+]

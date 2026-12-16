@@ -8,3 +8,24 @@ With Python 3.12, install the client dependency using `python -m pip install -r 
 - `python test_telemetry.py` reads game telemetry.
 - `python test_controls.py` tests driving inputs.
 - `python benchmark.py` benchmarks communication with the game.
+
+## A01 track geometry
+
+Adnan Ćorović contributed the initial track processing and viewer. This milestone uses archived source files and the prepared A01 data with 4 m navigation sampling.
+
+Open the archived track from the repository root with `python -m map_processing.view_track data/tracks/A01/geometry_enriched.npz`. The viewer uses local data and opens a desktop window.
+
+To extract a new track with the team's existing TMNF-C extractor image, run the following commands. Set `GAME` to the directory of your own TMNF installation and set `TRACK` to a Challenge.Gbx path relative to that directory.
+
+```sh
+GAME="/path/to/TmNationsForever"
+TRACK="GameData/Tracks/Campaigns/Nations/White/A01-Race.Challenge.Gbx"
+OUTPUT=data/tracks/A01-rebuild
+docker run --rm -v "$GAME:/game:ro" -v "$PWD:/project" -v tmnf-assets-cache:/cache \
+  --entrypoint python3 tmnf-extractor:1.0 /project/map_processing/inventory.py \
+  "/game/$TRACK" --packs /game/Packs --cache /cache/game --output "/project/$OUTPUT"
+python -m map_processing.enrich_geometry "$OUTPUT/geometry_direct.npz" --output "$OUTPUT/geometry_enriched.npz"
+python -m map_processing.waypoints "$OUTPUT"
+python -m map_processing.surface_sampling "$OUTPUT/geometry_enriched.npz" --spacing 4
+python -m map_processing.connectivity "$OUTPUT"
+```
