@@ -5,9 +5,14 @@ __pycache__/
 .DS_Store
 /local_archive/
 /runs/
-/models/
+/models/*
+!/models/a01-best.zip
 
 # Local environment files
 .env
 .env.*
 !.env.example
+
+# Local Codex configuration
+/AGENTS.md
+/.codex/config.toml
